@@ -28,6 +28,8 @@ Informe o mesmo Código da Família no app Android e na versão web. Com interne
 
 As duas versões usam um relay HTTPS para trocar mensagens compatíveis e criptografadas. A versão web também tem uma conexão Gun adicional entre navegadores, sem a mesma criptografia AES do relay. O Java não usa essa conexão Gun. Mantenha o código da família privado; esse caminho web é um ponto que ainda pode ser simplificado para exigir criptografia em todas as rotas.
 
+O relay serve para transportar alterações; não é o banco permanente da família nem substitui os backups. Cada aparelho mantém seu próprio histórico local.
+
 ## Cópias e exclusões
 
 Na tela **Pediatra**, use exportar backup para guardar uma cópia fora do celular. Para restaurar, selecione o arquivo JSON correspondente à família certa.
