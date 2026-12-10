@@ -35,3 +35,5 @@ A opção de excluir registros marca como excluídos os registros que aquele apa
 - `app/src/main/res/`: layouts, textos, cores e imagens utilizados pelo app.
 - `gradle/`, `build.gradle` e `settings.gradle`: configuração de compilação.
 - `docs/`: documentos do projeto; não são carregados pelo aplicativo.
+
+Para as instruções de configuração e uso das telas, consulte [`MANUAL_DE_USO.md`](MANUAL_DE_USO.md).
