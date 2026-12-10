@@ -495,6 +495,26 @@ public final class NinhoRepository {
         return validated;
     }
 
+    public BabyEvent addOccurrenceBlocking(String title, String tag, String note,
+            String photo, boolean showToPediatrician, String updatesJson) {
+        FamilyProfile prof = prefsStore.getProfileSync();
+        if (prof == null) return null;
+        long now = System.currentTimeMillis();
+        BabyEvent candidate = new BabyEvent.Builder()
+                .id(Validators.createDeterministicId("ev", prof.getRole()))
+                .category(EventCategory.OCCURRENCE)
+                .timestamp(now).timestampIso(TimeUtils.toIsoString(now))
+                .createdBy(prof.getRole()).updatedAt(now).updatedAtIso(TimeUtils.toIsoString(now))
+                .occurrenceTitle(title).occurrenceTag(tag).note(note)
+                .occurrencePhoto(photo).showToPediatrician(showToPediatrician)
+                .occurrenceUpdatesJson(updatesJson).build();
+        BabyEvent valid = Validators.sanitizeEvent(candidate);
+        if (valid == null) return null;
+        eventDao.upsert(BabyEventEntity.fromDomain(prof.getFamilyCode(), valid));
+        broadcastRelayAsync(prof.getFamilyCode(), new RelayEnvelope("event", getDeviceIdSync(), valid, null, null));
+        return valid;
+    }
+
     public void updateEvent(String id, EventTransformer transformer) {
         ioExecutor.execute(() -> {
             FamilyProfile prof = prefsStore.getProfileSync();

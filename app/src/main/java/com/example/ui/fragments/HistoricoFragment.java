@@ -102,6 +102,7 @@ public class HistoricoFragment extends Fragment {
                 EventCategory.PUMPING,
                 EventCategory.DIAPER,
                 EventCategory.MEDICATION
+                ,EventCategory.OCCURRENCE
         };
         for (EventCategory cat : order) {
             binding.historicoFilterRow.addView(UiHelpers.createPillChip(

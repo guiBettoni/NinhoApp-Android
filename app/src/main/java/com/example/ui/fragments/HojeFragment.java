@@ -1,6 +1,17 @@
 package com.example.ui.fragments;
 
 import android.content.Context;
+import android.content.Intent;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.net.Uri;
+import android.util.Base64;
+import android.widget.ArrayAdapter;
+import android.widget.CheckBox;
+import android.widget.EditText;
+import android.widget.LinearLayout;
+import android.widget.Spinner;
+import android.widget.Toast;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -10,6 +21,8 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.example.MainActivity;
@@ -34,10 +47,34 @@ import com.example.ui.views.UiHelpers;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.io.ByteArrayOutputStream;
+import java.io.File;
+import androidx.appcompat.app.AlertDialog;
 
 public class HojeFragment extends Fragment {
     private FragmentHojeBinding binding;
     private NinhoViewModel viewModel;
+    private String occurrencePhoto;
+    private Uri pendingCameraUri;
+    private final ActivityResultLauncher<Uri> cameraCapture = registerForActivityResult(
+            new ActivityResultContracts.TakePicture(), saved -> {
+                if (Boolean.TRUE.equals(saved) && pendingCameraUri != null) {
+                    try (java.io.InputStream stream = requireContext().getContentResolver().openInputStream(pendingCameraUri)) {
+                        Bitmap bitmap = BitmapFactory.decodeStream(stream);
+                        if (bitmap != null) occurrencePhoto = encodePhoto(bitmap);
+                    } catch (Exception ignored) { }
+                } else Toast.makeText(requireContext(), "Foto não capturada", Toast.LENGTH_SHORT).show();
+            });
+    private final ActivityResultLauncher<String> photoPicker = registerForActivityResult(
+            new ActivityResultContracts.GetContent(), uri -> {
+                if (uri == null) return;
+                try {
+                    Bitmap bitmap = android.provider.MediaStore.Images.Media.getBitmap(requireContext().getContentResolver(), uri);
+                    occurrencePhoto = encodePhoto(bitmap);
+                } catch (Exception e) {
+                    Toast.makeText(requireContext(), "Não foi possível abrir a foto", Toast.LENGTH_SHORT).show();
+                }
+            });
 
     @Nullable
     private String lastMedSignature = null;
@@ -65,6 +102,7 @@ public class HojeFragment extends Fragment {
         super.onViewCreated(view, savedInstanceState);
         viewModel = new ViewModelProvider(requireActivity()).get(NinhoViewModel.class);
         UiHelpers.applyAdaptiveMaxWidth(binding.hojeContentColumn);
+        binding.btnQuickOccurrence.setOnClickListener(v -> showOccurrenceDialog());
 
         binding.btnHeroInterval.setOnClickListener(v ->
                 UiHelpers.showBottomSheetSafely(getParentFragmentManager(),
@@ -108,6 +146,75 @@ public class HojeFragment extends Fragment {
         binding.btnHojeViewAllMeds.setOnClickListener(v -> viewModel.setActiveTab(AppTab.REMEDIOS));
 
         viewModel.getUiState().observe(getViewLifecycleOwner(), this::bindUiState);
+    }
+
+    private String encodePhoto(Bitmap original) {
+        int max = Math.max(original.getWidth(), original.getHeight());
+        float scale = Math.min(1f, 720f / Math.max(1, max));
+        Bitmap resized = Bitmap.createScaledBitmap(original,
+                Math.max(1, Math.round(original.getWidth() * scale)),
+                Math.max(1, Math.round(original.getHeight() * scale)), true);
+        ByteArrayOutputStream output = new ByteArrayOutputStream();
+        resized.compress(Bitmap.CompressFormat.JPEG, 55, output);
+        return "data:image/jpeg;base64," + Base64.encodeToString(output.toByteArray(), Base64.NO_WRAP);
+    }
+
+    private void launchCameraCapture() {
+        try {
+            File file = File.createTempFile("ninho_occurrence_", ".jpg", requireContext().getCacheDir());
+            pendingCameraUri = androidx.core.content.FileProvider.getUriForFile(requireContext(),
+                    requireContext().getPackageName() + ".fileprovider", file);
+            cameraCapture.launch(pendingCameraUri);
+        } catch (Exception e) {
+            Toast.makeText(requireContext(), "Não foi possível abrir a câmera", Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void showOccurrenceDialog() {
+        occurrencePhoto = null;
+        LinearLayout form = new LinearLayout(requireContext());
+        form.setOrientation(LinearLayout.VERTICAL);
+        int pad = UiHelpers.dp(requireContext(), 20);
+        form.setPadding(pad, pad, pad, 0);
+        EditText title = new EditText(requireContext());
+        title.setSingleLine(true);
+        title.setHint("Título · ex.: Bolinha na coxa");
+        form.addView(title);
+        Spinner tag = new Spinner(requireContext());
+        String[] tags = {"Pele / Mancha", "Febre / Temperatura", "Cólica / Choro intenso", "Regurgitação / Vômito", "Vacina / Reação", "Outro"};
+        tag.setAdapter(new ArrayAdapter<>(requireContext(), android.R.layout.simple_spinner_dropdown_item, tags));
+        form.addView(tag);
+        EditText note = new EditText(requireContext());
+        note.setHint("O que você observou?");
+        note.setMinLines(2);
+        note.setGravity(android.view.Gravity.TOP);
+        form.addView(note);
+        CheckBox show = new CheckBox(requireContext());
+        show.setText("Mostrar ao pediatra");
+        show.setChecked(true);
+        form.addView(show);
+        android.widget.Button photo = new android.widget.Button(requireContext());
+        photo.setText("Adicionar foto (câmera ou galeria)");
+        photo.setOnClickListener(v -> new AlertDialog.Builder(requireContext())
+                .setItems(new String[]{"Tirar foto", "Escolher da galeria"}, (d, which) -> {
+                    occurrencePhoto = null;
+                    if (which == 0) launchCameraCapture(); else photoPicker.launch("image/*");
+                }).show());
+        form.addView(photo);
+        new AlertDialog.Builder(requireContext())
+                .setTitle("Nova ocorrência")
+                .setMessage("Data e hora serão registradas automaticamente.")
+                .setView(form)
+                .setNegativeButton("Cancelar", null)
+                .setPositiveButton("Salvar", (dialog, which) -> {
+                    String cleanTitle = title.getText().toString().trim();
+                    if (cleanTitle.isEmpty()) {
+                        Toast.makeText(requireContext(), "Informe um título", Toast.LENGTH_SHORT).show();
+                        return;
+                    }
+                    viewModel.addOccurrence(cleanTitle, tags[tag.getSelectedItemPosition()],
+                            note.getText().toString().trim(), occurrencePhoto, show.isChecked());
+                }).show();
     }
 
     private void bindUiState(NinhoUiState state) {

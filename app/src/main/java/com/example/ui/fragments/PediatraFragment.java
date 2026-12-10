@@ -4,6 +4,15 @@ import android.app.DatePickerDialog;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.net.Uri;
+import android.util.Base64;
+import android.widget.EditText;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+import android.widget.Button;
+import android.widget.ImageView;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -14,6 +23,14 @@ import android.view.ViewGroup;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.appcompat.app.AlertDialog;
+import com.google.android.material.card.MaterialCardView;
+import org.json.JSONArray;
+import org.json.JSONObject;
+import java.io.ByteArrayOutputStream;
+import java.io.File;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.example.MainActivity;
@@ -57,6 +74,26 @@ public class PediatraFragment extends Fragment {
     @Nullable
     private String lastBackupStatus = null;
     private boolean forceRebind = true;
+    private BabyEvent updatingOccurrence;
+    private String updatePhoto;
+    private Uri pendingCameraUri;
+    private final ActivityResultLauncher<Uri> cameraCapture = registerForActivityResult(
+            new ActivityResultContracts.TakePicture(), saved -> {
+                if (Boolean.TRUE.equals(saved) && pendingCameraUri != null) {
+                    try (java.io.InputStream stream = requireContext().getContentResolver().openInputStream(pendingCameraUri)) {
+                        Bitmap bitmap = BitmapFactory.decodeStream(stream);
+                        if (bitmap != null) updatePhoto = encodePhoto(bitmap);
+                    } catch (Exception ignored) { }
+                }
+            });
+    private final ActivityResultLauncher<String> photoPicker = registerForActivityResult(
+            new ActivityResultContracts.GetContent(), uri -> {
+                if (uri == null) return;
+                try {
+                    Bitmap bitmap = android.provider.MediaStore.Images.Media.getBitmap(requireContext().getContentResolver(), uri);
+                    updatePhoto = encodePhoto(bitmap);
+                } catch (Exception ignored) { }
+            });
 
     @Nullable
     @Override
@@ -175,6 +212,112 @@ public class PediatraFragment extends Fragment {
 
         latestReportText = ReportService.buildPediatricianReportText(summary, state.settings, babyName);
         binding.tvReportPreview.setText(latestReportText);
+        renderOccurrenceTopics(state.events);
+    }
+
+    private String encodePhoto(Bitmap original) {
+        float scale = Math.min(1f, 720f / Math.max(1, Math.max(original.getWidth(), original.getHeight())));
+        Bitmap resized = Bitmap.createScaledBitmap(original, Math.max(1, Math.round(original.getWidth() * scale)),
+                Math.max(1, Math.round(original.getHeight() * scale)), true);
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        resized.compress(Bitmap.CompressFormat.JPEG, 55, out);
+        return "data:image/jpeg;base64," + Base64.encodeToString(out.toByteArray(), Base64.NO_WRAP);
+    }
+
+    private void launchCameraCapture() {
+        try {
+            File file = File.createTempFile("ninho_occurrence_", ".jpg", requireContext().getCacheDir());
+            pendingCameraUri = androidx.core.content.FileProvider.getUriForFile(requireContext(),
+                    requireContext().getPackageName() + ".fileprovider", file);
+            cameraCapture.launch(pendingCameraUri);
+        } catch (Exception ignored) { }
+    }
+
+    private void renderOccurrenceTopics(List<BabyEvent> events) {
+        LinearLayout container = binding.occurrenceTopicsContainer;
+        container.removeAllViews();
+        for (BabyEvent event : events) {
+            if (event.isDeleted() || event.getCategory() != com.example.model.EventCategory.OCCURRENCE
+                    || !event.isShowToPediatrician()) continue;
+            MaterialCardView card = new MaterialCardView(requireContext());
+            LinearLayout.LayoutParams cardParams = new LinearLayout.LayoutParams(-1, -2);
+            cardParams.bottomMargin = UiHelpers.dp(requireContext(), 10);
+            card.setLayoutParams(cardParams);
+            card.setRadius(UiHelpers.dp(requireContext(), 20));
+            card.setCardElevation(0);
+            card.setCardBackgroundColor(androidx.core.content.ContextCompat.getColor(requireContext(), com.example.R.color.nursery_card));
+            card.setStrokeWidth(UiHelpers.dp(requireContext(), 1));
+            card.setStrokeColor(androidx.core.content.ContextCompat.getColor(requireContext(), com.example.R.color.nursery_card_border));
+            LinearLayout body = new LinearLayout(requireContext());
+            body.setOrientation(LinearLayout.VERTICAL);
+            int pad = UiHelpers.dp(requireContext(), 16);
+            body.setPadding(pad, pad, pad, pad);
+            TextView label = new TextView(requireContext());
+            label.setText((event.getOccurrenceTag() == null ? "Ocorrência" : event.getOccurrenceTag()) + " · " + TimeUtils.formatDateBR(TimeUtils.getDateKey(event.getTimestamp())));
+            label.setTextSize(11);
+            label.setTextColor(androidx.core.content.ContextCompat.getColor(requireContext(), com.example.R.color.nursery_text_secondary));
+            body.addView(label);
+            TextView title = new TextView(requireContext());
+            title.setText(event.getOccurrenceTitle() == null ? "Ocorrência" : event.getOccurrenceTitle());
+            title.setTextSize(18);
+            title.setTypeface(null, android.graphics.Typeface.BOLD);
+            body.addView(title);
+            try {
+                JSONArray updates = event.getOccurrenceUpdatesJson() == null ? new JSONArray() : new JSONArray(event.getOccurrenceUpdatesJson());
+                for (int i = 0; i < updates.length(); i++) {
+                    JSONObject update = updates.optJSONObject(i);
+                    if (update == null) continue;
+                    TextView updateText = new TextView(requireContext());
+                    long timestamp = update.optLong("timestamp", event.getTimestamp());
+                    updateText.setText(TimeUtils.formatDateBR(TimeUtils.getDateKey(timestamp)) + " às " + TimeUtils.formatTimeHM(timestamp) + " · " + update.optString("note", ""));
+                    updateText.setTextSize(13);
+                    updateText.setPadding(0, UiHelpers.dp(requireContext(), 8), 0, UiHelpers.dp(requireContext(), 4));
+                    body.addView(updateText);
+                    String photo = update.optString("photo", "");
+                    if (photo.startsWith("data:image/") && photo.contains(",")) {
+                        byte[] bytes = Base64.decode(photo.substring(photo.indexOf(',') + 1), Base64.DEFAULT);
+                        ImageView image = new ImageView(requireContext());
+                        image.setImageBitmap(BitmapFactory.decodeByteArray(bytes, 0, bytes.length));
+                        image.setScaleType(ImageView.ScaleType.CENTER_CROP);
+                        LinearLayout.LayoutParams imageParams = new LinearLayout.LayoutParams(UiHelpers.dp(requireContext(), 84), UiHelpers.dp(requireContext(), 84));
+                        body.addView(image, imageParams);
+                    }
+                }
+            } catch (Exception ignored) { }
+            Button addUpdate = new Button(requireContext());
+            addUpdate.setText("+ Atualização");
+            addUpdate.setOnClickListener(v -> showOccurrenceUpdateDialog(event));
+            body.addView(addUpdate);
+            card.addView(body);
+            container.addView(card);
+        }
+        container.setVisibility(container.getChildCount() == 0 ? View.GONE : View.VISIBLE);
+    }
+
+    private void showOccurrenceUpdateDialog(BabyEvent event) {
+        updatingOccurrence = event;
+        updatePhoto = null;
+        EditText note = new EditText(requireContext());
+        note.setHint("Como evoluiu?");
+        note.setMinLines(2);
+        LinearLayout content = new LinearLayout(requireContext());
+        content.setOrientation(LinearLayout.VERTICAL);
+        int pad = UiHelpers.dp(requireContext(), 20);
+        content.setPadding(pad, 0, pad, 0);
+        content.addView(note);
+        Button photo = new Button(requireContext());
+        photo.setText("Adicionar foto");
+        photo.setOnClickListener(v -> new AlertDialog.Builder(requireContext())
+                .setItems(new String[]{"Tirar foto", "Escolher da galeria"}, (d, which) -> {
+                    updatePhoto = null;
+                    if (which == 0) launchCameraCapture(); else photoPicker.launch("image/*");
+                }).show());
+        content.addView(photo);
+        new AlertDialog.Builder(requireContext()).setTitle("Atualizar ocorrência")
+                .setMessage("A atualização será adicionada ao tópico existente.")
+                .setView(content).setNegativeButton("Cancelar", null)
+                .setPositiveButton("Salvar", (dialog, which) -> viewModel.appendOccurrenceUpdate(
+                        event, note.getText().toString().trim(), updatePhoto)).show();
     }
 
     private void copyReportToClipboard() {

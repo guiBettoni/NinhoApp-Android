@@ -52,6 +52,10 @@ public final class Validators {
                 .medDoseNumber(sanitizePositiveInt(ev.getMedDoseNumber(), 1, 12))
                 .medDrops(sanitizePositiveInt(ev.getMedDrops(), 1, 100))
                 .note(trimOrNull(ev.getNote(), 240))
+                .occurrenceTitle(trimOrNull(ev.getOccurrenceTitle(), 100))
+                .occurrenceTag(trimOrNull(ev.getOccurrenceTag(), 60))
+                .occurrencePhoto(trimOrNull(ev.getOccurrencePhoto(), 180_000))
+                .occurrenceUpdatesJson(trimOrNull(ev.getOccurrenceUpdatesJson(), 1_000_000))
                 .build();
     }
 

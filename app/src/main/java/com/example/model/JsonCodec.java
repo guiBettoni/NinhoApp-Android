@@ -141,6 +141,13 @@ public final class JsonCodec {
         if (ev.getMedDoseNumber() != null) obj.put("medDoseNumber", ev.getMedDoseNumber());
         if (ev.getMedDrops() != null) obj.put("medDrops", ev.getMedDrops());
         if (ev.getNote() != null) obj.put("note", ev.getNote());
+        if (ev.getOccurrenceTitle() != null) obj.put("occurrenceTitle", ev.getOccurrenceTitle());
+        if (ev.getOccurrenceTag() != null) obj.put("occurrenceTag", ev.getOccurrenceTag());
+        obj.put("showToPediatrician", ev.isShowToPediatrician());
+        if (ev.getOccurrencePhoto() != null) obj.put("occurrencePhoto", ev.getOccurrencePhoto());
+        if (ev.getOccurrenceUpdatesJson() != null) {
+            obj.put("occurrenceUpdates", new JSONArray(ev.getOccurrenceUpdatesJson()));
+        }
         return obj;
     }
 
@@ -166,7 +173,14 @@ public final class JsonCodec {
                 .medId(optStringOrNull(obj, "medId"))
                 .medName(optStringOrNull(obj, "medName"))
                 .medDosage(optStringOrNull(obj, "medDosage"))
-                .note(optStringOrNull(obj, "note"));
+                .note(optStringOrNull(obj, "note"))
+                .occurrenceTitle(optStringOrNull(obj, "occurrenceTitle"))
+                .occurrenceTag(optStringOrNull(obj, "occurrenceTag"))
+                .showToPediatrician(obj.optBoolean("showToPediatrician", false))
+                .occurrencePhoto(optStringOrNull(obj, "occurrencePhoto"));
+
+        JSONArray occurrenceUpdates = obj.optJSONArray("occurrenceUpdates");
+        if (occurrenceUpdates != null) b.occurrenceUpdatesJson(occurrenceUpdates.toString());
 
         if (obj.has("durationMinutes") && !obj.isNull("durationMinutes")) {
             b.durationMinutes(obj.optInt("durationMinutes"));

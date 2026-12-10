@@ -5,7 +5,8 @@ public enum EventCategory {
     SLEEP("sleep", "Soninho"),
     PUMPING("pumping", "Extração"),
     MEDICATION("medication", "Remédio"),
-    DIAPER("diaper", "Fralda");
+    DIAPER("diaper", "Fralda"),
+    OCCURRENCE("occurrence", "Ocorrência");
 
     private final String wireName;
     private final String label;

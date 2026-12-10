@@ -22,6 +22,11 @@ public final class BabyEvent {
     private final Integer medDoseNumber;
     private final Integer medDrops;
     private final String note;
+    private final String occurrenceTitle;
+    private final String occurrenceTag;
+    private final boolean showToPediatrician;
+    private final String occurrencePhoto;
+    private final String occurrenceUpdatesJson;
 
     private BabyEvent(Builder b) {
         this.id = b.id;
@@ -43,6 +48,11 @@ public final class BabyEvent {
         this.medDoseNumber = b.medDoseNumber;
         this.medDrops = b.medDrops;
         this.note = b.note;
+        this.occurrenceTitle = b.occurrenceTitle;
+        this.occurrenceTag = b.occurrenceTag;
+        this.showToPediatrician = b.showToPediatrician;
+        this.occurrencePhoto = b.occurrencePhoto;
+        this.occurrenceUpdatesJson = b.occurrenceUpdatesJson;
     }
 
     public String getId() { return id; }
@@ -64,6 +74,11 @@ public final class BabyEvent {
     public Integer getMedDoseNumber() { return medDoseNumber; }
     public Integer getMedDrops() { return medDrops; }
     public String getNote() { return note; }
+    public String getOccurrenceTitle() { return occurrenceTitle; }
+    public String getOccurrenceTag() { return occurrenceTag; }
+    public boolean isShowToPediatrician() { return showToPediatrician; }
+    public String getOccurrencePhoto() { return occurrencePhoto; }
+    public String getOccurrenceUpdatesJson() { return occurrenceUpdatesJson; }
 
     public Builder toBuilder() {
         return new Builder()
@@ -85,7 +100,12 @@ public final class BabyEvent {
                 .medDosage(medDosage)
                 .medDoseNumber(medDoseNumber)
                 .medDrops(medDrops)
-                .note(note);
+                .note(note)
+                .occurrenceTitle(occurrenceTitle)
+                .occurrenceTag(occurrenceTag)
+                .showToPediatrician(showToPediatrician)
+                .occurrencePhoto(occurrencePhoto)
+                .occurrenceUpdatesJson(occurrenceUpdatesJson);
     }
 
     @Override
@@ -111,7 +131,12 @@ public final class BabyEvent {
                 && Objects.equals(medDosage, that.medDosage)
                 && Objects.equals(medDoseNumber, that.medDoseNumber)
                 && Objects.equals(medDrops, that.medDrops)
-                && Objects.equals(note, that.note);
+                && Objects.equals(note, that.note)
+                && Objects.equals(occurrenceTitle, that.occurrenceTitle)
+                && Objects.equals(occurrenceTag, that.occurrenceTag)
+                && showToPediatrician == that.showToPediatrician
+                && Objects.equals(occurrencePhoto, that.occurrencePhoto)
+                && Objects.equals(occurrenceUpdatesJson, that.occurrenceUpdatesJson);
     }
 
     @Override
@@ -139,6 +164,11 @@ public final class BabyEvent {
         private Integer medDoseNumber;
         private Integer medDrops;
         private String note;
+        private String occurrenceTitle;
+        private String occurrenceTag;
+        private boolean showToPediatrician;
+        private String occurrencePhoto;
+        private String occurrenceUpdatesJson;
 
         public Builder id(String val) { this.id = val; return this; }
         public Builder category(EventCategory val) { this.category = val; return this; }
@@ -159,6 +189,11 @@ public final class BabyEvent {
         public Builder medDoseNumber(Integer val) { this.medDoseNumber = val; return this; }
         public Builder medDrops(Integer val) { this.medDrops = val; return this; }
         public Builder note(String val) { this.note = val; return this; }
+        public Builder occurrenceTitle(String val) { this.occurrenceTitle = val; return this; }
+        public Builder occurrenceTag(String val) { this.occurrenceTag = val; return this; }
+        public Builder showToPediatrician(boolean val) { this.showToPediatrician = val; return this; }
+        public Builder occurrencePhoto(String val) { this.occurrencePhoto = val; return this; }
+        public Builder occurrenceUpdatesJson(String val) { this.occurrenceUpdatesJson = val; return this; }
 
         public BabyEvent build() {
             return new BabyEvent(this);

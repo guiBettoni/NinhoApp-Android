@@ -42,6 +42,8 @@ import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import org.json.JSONArray;
+import org.json.JSONObject;
 
 public class NinhoViewModel extends AndroidViewModel {
     public interface BooleanCallback {
@@ -415,6 +417,42 @@ public class NinhoViewModel extends AndroidViewModel {
                         () -> deleteEventById(created.getId()), BabyCareConstants.UNDO_WINDOW_MS);
             });
         });
+    }
+
+    public void addOccurrence(String title, String tag, String note, String photo, boolean showToPediatrician) {
+        repo.getIoExecutor().execute(() -> {
+            long now = System.currentTimeMillis();
+            JSONArray updates = new JSONArray();
+            JSONObject first = new JSONObject();
+            try {
+                first.put("id", "upd_" + now);
+                first.put("timestamp", now);
+                first.put("note", note == null ? "" : note);
+                if (photo != null) first.put("photo", photo);
+                updates.put(first);
+            } catch (Exception ignored) { }
+            BabyEvent created = repo.addOccurrenceBlocking(title, tag, note, null, showToPediatrician, updates.toString());
+            if (created != null) mainHandler.post(() -> showToast("Ocorrência salva", ToastTone.SUCCESS, null, BabyCareConstants.TOAST_DEFAULT_MS));
+        });
+    }
+
+    public void appendOccurrenceUpdate(BabyEvent event, String note, String photo) {
+        try {
+            JSONArray updates = event.getOccurrenceUpdatesJson() != null
+                    ? new JSONArray(event.getOccurrenceUpdatesJson()) : new JSONArray();
+            long now = System.currentTimeMillis();
+            JSONObject update = new JSONObject();
+            update.put("id", "upd_" + now);
+            update.put("timestamp", now);
+            update.put("note", note == null ? "" : note);
+            if (photo != null) update.put("photo", photo);
+            updates.put(update);
+            repo.updateEvent(event.getId(), current -> current.toBuilder()
+                    .occurrenceUpdatesJson(updates.toString()).build());
+            showToast("Atualização adicionada", ToastTone.SUCCESS, null, BabyCareConstants.TOAST_DEFAULT_MS);
+        } catch (Exception ignored) {
+            showToast("Não foi possível salvar a atualização", ToastTone.INFO, null, BabyCareConstants.TOAST_DEFAULT_MS);
+        }
     }
 
     public void startLiveFeeding(FeedingType type) {

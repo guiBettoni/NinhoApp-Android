@@ -40,6 +40,11 @@ public class BabyEventEntity {
     public Integer medDoseNumber;
     public Integer medDrops;
     public String note;
+    public String occurrenceTitle;
+    public String occurrenceTag;
+    public boolean showToPediatrician;
+    public String occurrencePhoto;
+    public String occurrenceUpdatesJson;
 
     public BabyEvent toDomain() {
         EventCategory cat = EventCategory.fromWire(category);
@@ -65,6 +70,11 @@ public class BabyEventEntity {
                 .medDoseNumber(medDoseNumber)
                 .medDrops(medDrops)
                 .note(note)
+                .occurrenceTitle(occurrenceTitle)
+                .occurrenceTag(occurrenceTag)
+                .showToPediatrician(showToPediatrician)
+                .occurrencePhoto(occurrencePhoto)
+                .occurrenceUpdatesJson(occurrenceUpdatesJson)
                 .build();
     }
 
@@ -90,6 +100,11 @@ public class BabyEventEntity {
         entity.medDoseNumber = ev.getMedDoseNumber();
         entity.medDrops = ev.getMedDrops();
         entity.note = ev.getNote();
+        entity.occurrenceTitle = ev.getOccurrenceTitle();
+        entity.occurrenceTag = ev.getOccurrenceTag();
+        entity.showToPediatrician = ev.isShowToPediatrician();
+        entity.occurrencePhoto = ev.getOccurrencePhoto();
+        entity.occurrenceUpdatesJson = ev.getOccurrenceUpdatesJson();
         return entity;
     }
 }

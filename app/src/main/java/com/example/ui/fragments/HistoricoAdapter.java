@@ -205,6 +205,12 @@ public class HistoricoAdapter extends ListAdapter<HistoricoAdapter.RowItem, Recy
                         titleText += " (Dose " + ev.getMedDoseNumber() + ")";
                     }
                     break;
+                case OCCURRENCE:
+                    bgRes = R.color.nursery_peach_badge_bg;
+                    tintRes = R.color.nursery_peach_badge_text;
+                    iconRes = R.drawable.ic_child_care;
+                    titleText = ev.getOccurrenceTitle() != null ? ev.getOccurrenceTitle() : "Ocorrência";
+                    break;
                 case DIAPER:
                 default:
                     DiaperType dt = ev.getDiaperType();
@@ -221,6 +227,7 @@ public class HistoricoAdapter extends ListAdapter<HistoricoAdapter.RowItem, Recy
             ivIcon.setColorFilter(ContextCompat.getColor(ctx, tintRes));
 
             tvTitle.setText(TimeUtils.formatTimeHM(ev.getTimestamp()) + " · " + titleText);
+            btnEdit.setVisibility(ev.getCategory() == EventCategory.OCCURRENCE ? View.GONE : View.VISIBLE);
 
             StringBuilder sub = new StringBuilder(ev.getCreatedBy().getLabel());
             if (ev.getDurationMinutes() != null) {
