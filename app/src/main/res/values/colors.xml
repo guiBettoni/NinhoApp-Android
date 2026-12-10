@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="nursery_background">#FBF7F2</color>
+    <color name="nursery_card">#FFFDFB</color>
+    <color name="nursery_card_border">#F0E6DD</color>
+    <color name="nursery_surface">#F7EFE7</color>
+    <color name="nursery_surface_border">#ECE0D4</color>
+    <color name="nursery_input_bg">#FBF7F2</color>
+    <color name="nursery_input_border">#E8D9CC</color>
+
+    <color name="nursery_text_primary">#4A3F3A</color>
+    <color name="nursery_text_secondary">#7A6A62</color>
+    <color name="nursery_text_muted">#9A8A82</color>
+    <color name="nursery_on_accent">#4A3F3A</color>
+
+    <color name="nursery_blush">#E8B4B8</color>
+    <color name="nursery_blush_ring">#D69499</color>
+    <color name="nursery_blush_badge_bg">#4DE8B4B8</color>
+    <color name="nursery_blush_badge_text">#7A4449</color>
+
+    <color name="nursery_baby_blue">#BFD3E0</color>
+    <color name="nursery_baby_blue_badge_bg">#66BFD3E0</color>
+    <color name="nursery_baby_blue_badge_text">#3B5566</color>
+
+    <color name="nursery_butter">#F5E1A4</color>
+    <color name="nursery_butter_badge_bg">#73F5E1A4</color>
+    <color name="nursery_butter_badge_text">#6E5619</color>
+
+    <color name="nursery_sage">#B7C9B1</color>
+    <color name="nursery_sage_badge_bg">#66B7C9B1</color>
+    <color name="nursery_sage_badge_text">#3F5938</color>
+    <color name="nursery_sage_button_bg">#E8F0E5</color>
+    <color name="nursery_sage_button_text">#354E30</color>
+
+    <color name="nursery_peach">#F2C6B0</color>
+    <color name="nursery_peach_badge_bg">#66F2C6B0</color>
+    <color name="nursery_peach_badge_text">#784834</color>
+    <color name="nursery_med_card_bg">#FDF4EE</color>
+    <color name="nursery_med_card_border">#F3DFD3</color>
+    <color name="nursery_med_dot">#D68B6B</color>
+
+    <color name="nursery_overdue_bg">#F6E2E4</color>
+    <color name="nursery_overdue_border">#EED2D5</color>
+    <color name="nursery_overdue_text">#66363B</color>
+    <color name="nursery_overdue_accent_text">#9E4F46</color>
+
+    <color name="nursery_progress_track">#EFE4DA</color>
+    <color name="nursery_connected_dot">#86A77E</color>
+    <color name="nursery_pending_dot">#E5C185</color>
+    <color name="nursery_divider">#F2E9E1</color>
+</resources>

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Ninho</string>
+    <string name="nav_today">Hoje</string>
+    <string name="nav_meds">Remédios</string>
+    <string name="nav_history">Histórico</string>
+    <string name="nav_pediatrician">Pediatra</string>
+    <string name="notification_channel_name">Lembretes do Ninho</string>
+    <string name="notification_channel_desc">Avisos carinhosos de mamadas e remedinhos</string>
+    <string name="cd_baby_avatar">Foto do bebê dormindo em mantinha pastel</string>
+    <string name="cd_feeding_icon">Ilustração de mamadeira</string>
+    <string name="cd_sleep_icon">Ilustração de lua dormindo</string>
+    <string name="cd_pumping_icon">Ilustração de extração de leite</string>
+    <string name="cd_diaper_icon">Ilustração de fralda</string>
+    <string name="cd_meds_icon">Ilustração de remédio</string>
+    <string name="cd_edit_profile">Editar perfil do bebê e da família</string>
+    <string name="cd_refresh_family_data">Atualizar dados da família</string>
+    <string name="cd_cycle_theme">Alternar tema</string>
+    <string name="cd_close_sheet">Fechar</string>
+    <string name="cd_edit_record">Editar registro</string>
+    <string name="cd_delete_record">Excluir registro</string>
+    <string name="cd_undo">Desfazer</string>
+</resources>

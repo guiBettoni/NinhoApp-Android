@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Ninho" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/nursery_blush</item>
+        <item name="colorOnPrimary">@color/nursery_on_accent</item>
+        <item name="colorSecondary">@color/nursery_baby_blue</item>
+        <item name="colorOnSecondary">@color/nursery_on_accent</item>
+        <item name="colorTertiary">@color/nursery_sage</item>
+        <item name="colorOnTertiary">@color/nursery_on_accent</item>
+        <item name="android:colorBackground">@color/nursery_background</item>
+        <item name="colorSurface">@color/nursery_card</item>
+        <item name="colorOnSurface">@color/nursery_text_primary</item>
+        <item name="colorSurfaceVariant">@color/nursery_surface</item>
+        <item name="colorOnSurfaceVariant">@color/nursery_text_secondary</item>
+        <item name="colorOutline">@color/nursery_input_border</item>
+        <item name="android:fontFamily">@font/nunito</item>
+        <item name="fontFamily">@font/nunito</item>
+        <item name="bottomSheetDialogTheme">@style/ThemeOverlay.Ninho.BottomSheetDialog</item>
+    </style>
+
+    <style name="ThemeOverlay.Ninho.BottomSheetDialog" parent="ThemeOverlay.Material3.DayNight.BottomSheetDialog">
+        <item name="bottomSheetStyle">@style/Widget.Ninho.BottomSheet.Modal</item>
+    </style>
+
+    <style name="Widget.Ninho.BottomSheet.Modal" parent="Widget.Material3.BottomSheet.Modal">
+        <item name="backgroundTint">@color/nursery_card</item>
+        <item name="shapeAppearanceOverlay">@style/ShapeAppearance.Ninho.BottomSheet</item>
+    </style>
+
+    <style name="ShapeAppearance.Ninho.BottomSheet" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSizeTopLeft">28dp</item>
+        <item name="cornerSizeTopRight">28dp</item>
+        <item name="cornerSizeBottomLeft">0dp</item>
+        <item name="cornerSizeBottomRight">0dp</item>
+    </style>
+
+    <style name="Widget.Ninho.Card" parent="Widget.Material3.CardView.Filled">
+        <item name="cardBackgroundColor">@color/nursery_card</item>
+        <item name="strokeWidth">0dp</item>
+        <item name="cardCornerRadius">22dp</item>
+        <item name="cardElevation">0dp</item>
+    </style>
+
+    <style name="Widget.Ninho.SurfaceBox" parent="Widget.Material3.CardView.Outlined">
+        <item name="cardBackgroundColor">@color/nursery_surface</item>
+        <item name="strokeColor">@color/nursery_surface_border</item>
+        <item name="strokeWidth">1dp</item>
+        <item name="cardCornerRadius">18dp</item>
+        <item name="cardElevation">0dp</item>
+    </style>
+
+    <style name="TextAppearance.Ninho.Display" parent="TextAppearance.Material3.HeadlineMedium">
+        <item name="android:fontFamily">@font/fraunces</item>
+        <item name="fontFamily">@font/fraunces</item>
+        <item name="android:textColor">@color/nursery_text_primary</item>
+        <item name="android:textStyle">normal</item>
+    </style>
+</resources>

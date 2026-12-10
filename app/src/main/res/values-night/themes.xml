@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Ninho" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/nursery_blush</item>
+        <item name="colorOnPrimary">@color/nursery_on_accent</item>
+        <item name="colorSecondary">@color/nursery_baby_blue</item>
+        <item name="colorOnSecondary">@color/nursery_on_accent</item>
+        <item name="colorTertiary">@color/nursery_sage</item>
+        <item name="colorOnTertiary">@color/nursery_on_accent</item>
+        <item name="android:colorBackground">@color/nursery_background</item>
+        <item name="colorSurface">@color/nursery_card</item>
+        <item name="colorOnSurface">@color/nursery_text_primary</item>
+        <item name="colorSurfaceVariant">@color/nursery_surface</item>
+        <item name="colorOnSurfaceVariant">@color/nursery_text_secondary</item>
+        <item name="colorOutline">@color/nursery_input_border</item>
+        <item name="android:fontFamily">@font/nunito</item>
+        <item name="fontFamily">@font/nunito</item>
+        <item name="bottomSheetDialogTheme">@style/ThemeOverlay.Ninho.BottomSheetDialog</item>
+    </style>
+</resources>
